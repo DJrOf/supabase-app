@@ -10,14 +10,14 @@ class BookViewModel extends ChangeNotifier {
 
   List<Book> get books => _books;
 
-  Future<void> loadBoos() async {
+  Future<void> loadAllBooks() async {
     isLoading = true;
     notifyListeners();
 
     try {
-      _books = await _bookService.fecthBooksForCurrentUser();
+      _books = await _bookService.fecthBooks();
     } catch (e) {
-      print("Errore caricamento dei libri $e");
+      print('errore nel caricamento lista libri $e');
     }
 
     isLoading = false;
