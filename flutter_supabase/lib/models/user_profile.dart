@@ -37,7 +37,8 @@ class UserProfile {
     return {
       'id': id,
       'username': username,
-      'birthdate': birthdate.toIso8601String(),
+      // colonna Postgres `date`: solo YYYY-MM-DD
+      'birthdate': birthdate.toIso8601String().split('T').first,
       'avatar_url': avatarUrl,
     };
   }

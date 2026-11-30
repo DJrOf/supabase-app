@@ -110,8 +110,9 @@ class _AddBookViewState extends State<AddBookView> {
         );
       } catch (e) {
         print("errore nel salvataggio del libor: $e");
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Errore nel salvataggio del libro")),
+          SnackBar(content: Text("Errore nel salvataggio del libro: $e")),
         );
       }
     }
@@ -119,14 +120,16 @@ class _AddBookViewState extends State<AddBookView> {
 
   //* metodo per caricamnto delle immagini
   Future<void> _pickMultipleImages() async {
-    final result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFiles(
       type: FileType.image,
-      allowMultiple: true,
     );
 
-    if (result != null) {
+    if (result.isNotEmpty) {
       setState(() {
-        _selectedImages = result.paths.map((path) => File(path!)).toList();
+        _selectedImages = result
+            .where((file) => file.path != null)
+            .map((file) => File(file.path!))
+            .toList();
       });
     }
   }
@@ -263,7 +266,7 @@ class _AddBookViewState extends State<AddBookView> {
               ),
               ElevatedButton.icon(
                 onPressed: _pickMultipleImages,
-                label: Text("scegli el immagini"),
+                label: Text("scegli le immagini"),
                 icon: Icon(Icons.photo_library),
               ),
               if (_selectedImages.isNotEmpty)

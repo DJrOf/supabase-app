@@ -71,16 +71,16 @@ class Book {
 
   factory Book.fromMap(Map<String, dynamic> map, {List<BookImage>? images}) {
     return Book(
-      id: map['id'],
-      userId: map['user_id'],
-      title: map['title'],
-      genre: map['genre'],
-      author: map['author'],
-      pages: map['pages'],
-      rating: map['rating'],
-      comment: map['comment'],
-      status: BookStatus.fromDbValue(map['status']),
-      createdAt: DateTime.parse(map['created_at']),
+      id: map['id'] as String,
+      userId: map['user_id'] as String,
+      title: map['title'] as String? ?? '',
+      genre: map['genre'] as String? ?? '',
+      author: map['author'] as String? ?? '',
+      pages: (map['pages'] as num?)?.toInt() ?? 0,
+      rating: (map['rating'] as num?)?.toInt() ?? 0,
+      comment: map['comment'] as String? ?? '',
+      status: BookStatus.fromDbValue(map['status'] as String? ?? 'non_letto'),
+      createdAt: DateTime.parse(map['created_at'] as String),
       images: images ?? [],
     );
   }

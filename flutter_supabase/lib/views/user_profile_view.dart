@@ -1,12 +1,14 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_supabase/core/storage_service.dart';
 import 'package:flutter_supabase/models/user_profile.dart';
 import 'package:flutter_supabase/viewmodel/profile_view_model.dart';
 import 'package:flutter_supabase/views/widgets/bottom_nav_bar.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class UserProfileView extends StatefulWidget {
   const UserProfileView({super.key});
@@ -137,15 +139,41 @@ class _UserProfileViewState extends State<UserProfileView> {
                       icon: const Icon(Icons.save),
                       label: const Text("Salva"),
                       onPressed: () async {
-                        if (_formKey.currentState!.validate() &&
-                            _selectedDate != null) {
-                          final username = _usernameController.text.trim();
+                        if (!_formKey.currentState!.validate()) return;
+                        if (_selectedDate == null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                "Seleziona la data di nascita",
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+
+                        final username = _usernameController.text.trim();
+                        final userId =
+                            Supabase.instance.client.auth.currentUser?.id;
+
+                        try {
+                          String? avatarUrl = profile?.avatarUrl;
+
+                          //* carica l'immagine profilo su Storage se selezionata
+                          if (_selectedFile != null && userId != null) {
+                            avatarUrl = await StorageService().uploadImage(
+                              _selectedFile!,
+                              userId,
+                            );
+                          }
+
                           if (profile == null) {
                             //*CREA nuovo profilo se non esiste
                             await profileVM.createUserProfile(
                               username,
                               _selectedDate!,
+                              avatarUrl: avatarUrl,
                             );
+                            if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 content: Text("Profilo creato con successo"),
@@ -156,15 +184,27 @@ class _UserProfileViewState extends State<UserProfileView> {
                               id: profile.id,
                               username: username,
                               birthdate: _selectedDate!,
-                              avatarUrl: profile.avatarUrl,
+                              avatarUrl: avatarUrl,
                             );
                             await profileVM.updateUserProfile(updated);
+                            if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 content: Text("Profilo aggiornato"),
                               ),
                             );
                           }
+
+                          setState(() {
+                            _selectedFile = null;
+                          });
+                        } catch (e) {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text("Errore salvataggio profilo: $e"),
+                            ),
+                          );
                         }
                       },
                     ),

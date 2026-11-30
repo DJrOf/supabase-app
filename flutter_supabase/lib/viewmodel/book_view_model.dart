@@ -31,6 +31,7 @@ class BookViewModel extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print("errore nel crazione del libro $e");
+      rethrow;
     }
   }
 

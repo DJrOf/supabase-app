@@ -11,10 +11,11 @@ class ProfileService {
       return null;
     }
 
-    //* query al database
+    //* query al database (maybeSingle: nessun profilo → null, senza eccezione)
     final response =
-        await _client.from('profiles').select().eq('id', userId).single();
+        await _client.from('profiles').select().eq('id', userId).maybeSingle();
 
+    if (response == null) return null;
     return UserProfile.fromMap(response);
   }
 

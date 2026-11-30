@@ -24,22 +24,30 @@ class ProfileViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> createUserProfile(String username, DateTime birthdate) async {
+  Future<void> createUserProfile(
+    String username,
+    DateTime birthdate, {
+    String? avatarUrl,
+  }) async {
     final id = _client.auth.currentUser?.id;
-    if (id == null) return;
+    if (id == null) {
+      throw Exception('utente non autenticato');
+    }
 
     final newProfile = UserProfile(
       id: id,
       username: username,
       birthdate: birthdate,
-      avatarUrl: null,
+      avatarUrl: avatarUrl,
     );
 
     try {
       await _profileService.createUserProfile(newProfile);
       profile = newProfile;
+      notifyListeners();
     } catch (e) {
       print("errore nella creazione del profilo utente $e");
+      rethrow;
     }
   }
 
@@ -47,8 +55,10 @@ class ProfileViewModel extends ChangeNotifier {
     try {
       await _profileService.updateUserProfile(updatedProfile);
       profile = updatedProfile;
+      notifyListeners();
     } catch (e) {
       print("errore nell'aggiornamento del profilo utente $e");
+      rethrow;
     }
   }
 }
